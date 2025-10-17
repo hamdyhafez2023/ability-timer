@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مؤقت أختبار القدرات</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: "Cairo", sans-serif;
+      color: #fff;
+      background: #1005e2;
+      background-size: 400% 400%;
+      animation: gradientBG 10s ease infinite;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 100px; /* مساحة للفوتر */
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* 🟦 الشعارات */
+    .header-logos {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 3vw;
+      z-index: 10;
+    }
+
+    .header-logos .logo {
+      max-width: 12vw;
+      min-width: 70px;
+      max-height: 100px;
+      height: auto;
+      object-fit: contain;
+      background-color: #fff;
+    }
+
+    /* 🟡 للجوال */
+    @media (max-width: 600px) {
+      .header-logos {
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+      }
+      .header-logos .logo {
+        max-width: 40vw;
+        max-height: 70px;
+      }
+    }
+
+    h1 {
+      font-size: clamp(1.4rem, 4vw, 2.5rem);
+      margin-top: 20px;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    h2 {
+      font-size: clamp(1.2rem, 3.5vw, 2rem);
+      margin-top: 10px;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .section-name {
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      margin: 15px 0 20px;
+      font-weight: bold;
+      text-align: center;
+      text-shadow: 0 0 8px rgba(0,0,0,0.4);
+    }
+
+    .timer-container {
+      position: relative;
+      width: min(70vw, 400px);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+
+    .circle-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.25);
+      stroke-width: 25;
+    }
+
+    .circle-progress {
+      fill: none;
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-dasharray: 20 15;
+      transition: stroke-dashoffset 1s linear, stroke 0.4s ease;
+    }
+
+    .time-display {
+      position: absolute;
+      font-size: clamp(1.5rem, 5vw, 3.5rem);
+      font-weight: bold;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .buttons {
+      margin-top: -10px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.9);
+      color: #000;
+      border: none;
+      padding: 12px 20px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.3s, transform 0.2s;
+      min-width: 110px;
+      font-weight: bold;
+    }
+
+    button:hover { background: #88d98a; transform: scale(1.05); }
+
+    @media (min-width: 1200px) {
+      button { font-size: 1.4rem; padding: 18px 30px; }
+    }
+
+    /* 🟡 شاشة الترحيب */
+    #welcomeOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #welcomeButton {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: white;
+      padding: 18px 35px;
+      font-size: 1.3rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    #welcomeButton:hover {
+      transform: scale(1.08);
+      background: linear-gradient(135deg, #0072ff, #00c6ff);
+    }
+
+    #welcomeMessage {
+      color: white;
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      margin-bottom: 25px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* 🟢 الفوتر */
+    footer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: rgba(15, 2, 112, 0.6);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 30px;
+      color: #fff;
+      font-size: clamp(0.8rem, 2vw, 1.2rem);
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+
+    footer div {
+      flex: 1;
+    }
+
+    footer .center { text-align: center; font-weight: bold; }
+    footer .right { text-align: right; font-weight: bold; }
+    footer .left  { text-align: left; font-weight: bold; }
+
+    @media (max-width: 600px) {
+      footer {
+        flex-direction: column;
+        text-align: center;
+        gap: 5px;
+        padding: 8px;
+      }
+      footer div { text-align: center !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🟡 شاشة الترحيب -->
+  <div id="welcomeOverlay">
+    <div id="welcomeMessage">👋 مرحباً بكم في مدارس المعرفة الأهليه <br>اضغط على الزر أدناه لعرض المؤقت </div>
+    <button id="welcomeButton">تشغيل الرسالة الترحيبية 🎧</button>
+  </div>
+
+  <!-- 🟦 الشعارات -->
+  <div class="header-logos">
+    <img src="شعار مع إضافة مدارس الفلاح .png" alt="الشعار الأيمن" class="logo">
+    <img src="شعار مع إضافة مدارس الفلاح .png" alt="الشعار الأيسر" class="logo">
+  </div>
+
+  <h1>مدارس المعرفة الأهلية بمكة المكرمة</h1>
+  <h2>أختبار القدرات (كمي - لفظي)</h2>
+  <div class="section-name" id="sectionName">القسم 1</div>
+
+  <div class="timer-container">
+    <svg>
+      <circle class="circle-bg" cx="50%" cy="50%" r="140"></circle>
+      <circle class="circle-progress" cx="50%" cy="50%" r="140"></circle>
+    </svg>
+    <div class="time-display" id="time">00:00</div>
+  </div>
+
+  <div class="buttons">
+    <button id="startBtn">ابدأ</button>
+    <button id="stopBtn">إيقاف</button>
+    <button id="resetBtn">إعادة</button>
+  </div>
+
+  <footer>
+    <div class="right">مشرف القسم: أ.فريد حسين</div>
+    <div class="center">أعضاء القسم : أ. أحمد شكر - أ. محمد تهامي - أ. حمدي حافظ</div>
+    <div class="left">مدير المدرسة: أ. وديع بخاري</div>
+  </footer>
+
+  <script>
+    const sections = [
+      { name: "القسم 1", minutes: 0, seconds: 5, color: "#00e0ff", audio: "القسم الأول.mp3" },
+      { name: "القسم 2", minutes: 0, seconds: 5, color: "#ffcc00", audio: "القسم الثاني.mp3" },
+      { name: "القسم 3", minutes: 0, seconds: 5, color: "#66ff00", audio: "القسم الثالث.mp3" },
+      { name: "القسم 4", minutes: 0, seconds: 5, color: "#ff3366", audio: "القسم الرابع.mp3" },
+    ];
+
+    const finalEndAudio = new Audio("نهاية الاختبار.mp3");
+    const welcomeAudio = new Audio("الترحيب.mp3");
+
+    let currentSection = 0;
+    let totalSeconds = 0;
+    let remainingSeconds = 0;
+    let interval;
+
+    const timeDisplay = document.getElementById('time');
+    const sectionName = document.getElementById('sectionName');
+    const circleProgress = document.querySelector('.circle-progress');
+    const circumference = 2 * Math.PI * 140;
+    circleProgress.style.strokeDasharray = `${circumference}`;
+
+    document.getElementById('welcomeButton').addEventListener('click', () => {
+      welcomeAudio.play().then(() => {
+        document.getElementById('welcomeOverlay').style.display = 'none';
+      }).catch(err => {
+        alert("حدث خطأ أثناء تشغيل الرسالة الترحيبية");
+        console.error(err);
+      });
+    });
+
+    function startTimer() {
+      if (interval) return;
+      if (remainingSeconds <= 0) setSection(currentSection);
+
+      interval = setInterval(() => {
+        remainingSeconds--;
+        updateTimeDisplay();
+        updateCircle();
+
+        if (remainingSeconds <= 0) {
+          clearInterval(interval);
+          interval = null;
+
+          const sectionAudio = new Audio(sections[currentSection].audio);
+          sectionAudio.play();
+
+          currentSection++;
+          if (currentSection < sections.length) {
+            setTimeout(() => {
+              setSection(currentSection);
+              startTimer();
+            }, 1000);
+          } else {
+            sectionAudio.onended = () => {
+              setTimeout(() => {
+                sectionName.textContent = "✅ انتهى الأختبار دمتم موفقين";
+                circleProgress.style.stroke = "#fff";
+                finalEndAudio.play();
+              }, 2000);
+            };
+          }
+        }
+      }, 1000);
+    }
+
+    function stopTimer() { clearInterval(interval); interval = null; }
+    function resetTimer() { stopTimer(); currentSection = 0; setSection(0); }
+
+    function setSection(index) {
+      const sec = sections[index];
+      sectionName.textContent = sec.name;
+      totalSeconds = sec.minutes * 60 + sec.seconds;
+      remainingSeconds = totalSeconds;
+      circleProgress.style.stroke = sec.color;
+      updateTimeDisplay();
+      updateCircle();
+    }
+
+    function updateTimeDisplay() {
+      const min = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const sec = String(remainingSeconds % 60).padStart(2, '0');
+      timeDisplay.textContent = `${min}:${sec}`;
+    }
+
+    function updateCircle() {
+      const progress = remainingSeconds / totalSeconds;
+      const offset = circumference * (1 - progress);
+      circleProgress.style.strokeDashoffset = offset;
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startTimer);
+    document.getElementById('stopBtn').addEventListener('click', stopTimer);
+    document.getElementById('resetBtn').addEventListener('click', resetTimer);
+
+    setSection(0);
+  </script>
+</body>
+</html>
